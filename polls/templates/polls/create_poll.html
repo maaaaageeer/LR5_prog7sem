@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Создать новый опрос</title>
+    <!-- Подключение Bootstrap для красивого вида (опционально, но рекомендуется) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="text-center">Создать новый опрос</h2>
+                    </div>
+                    <div class="card-body">
+                        <!-- Отображение общих ошибок формы (например, CSRF) -->
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {% for error in form.non_field_errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <form method="post">
+                            <!-- Обязательный тег для защиты от CSRF-атак -->
+                            {% csrf_token %}
+                            
+                            <!-- Поле для вопроса -->
+                            <div class="mb-3">
+                                <label for="{{ form.question_text.id_for_label }}" class="form-label">
+                                    {{ form.question_text.label }}
+                                </label>
+                                {{ form.question_text }}
+                                <!-- Отображение ошибок для этого поля -->
+                                {% if form.question_text.errors %}
+                                <div class="alert alert-danger mt-1">
+                                    {% for error in form.question_text.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Поле для вариантов ответов -->
+                            <div class="mb-3">
+                                <label for="{{ form.choices_text.id_for_label }}" class="form-label">
+                                    {{ form.choices_text.label }}
+                                </label>
+                                {{ form.choices_text }}
+                                <!-- Отображение справки (help_text) -->
+                                {% if form.choices_text.help_text %}
+                                <small class="form-text text-muted">{{ form.choices_text.help_text }}</small>
+                                {% endif %}
+                                <!-- Отображение ошибок для этого поля -->
+                                {% if form.choices_text.errors %}
+                                <div class="alert alert-danger mt-1">
+                                    {% for error in form.choices_text.errors %}
+                                        {{ error }}
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Кнопки для отправки или отмены -->
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{% url 'polls:index' %}" class="btn btn-secondary me-md-2">Отмена</a>
+                                <button type="submit" class="btn btn-primary">Создать опрос</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

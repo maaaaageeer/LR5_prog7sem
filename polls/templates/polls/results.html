@@ -1,0 +1,192 @@
+{% extends 'polls/base.html' %}
+
+{% block title %}Результаты: {{ question.question_text }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h2 class="mb-0">Результаты опроса</h2>
+            </div>
+            
+            <div class="card-body">
+                <h3 class="card-title mb-4">{{ question.question_text }}</h3>
+                
+                {% if question.choice_set.all %}
+                <div class="table-responsive mb-4">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Вариант ответа</th>
+                                <th width="120" class="text-center">Голосов</th>
+                                <th width="200" class="text-center">Процент</th>
+                                <th width="150" class="text-center">Визуализация</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for choice in question.choice_set.all %}
+                            <tr>
+                                <td>{{ choice.choice_text }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-primary rounded-pill">{{ choice.votes }}</span>
+                                </td>
+                                <td class="text-center">
+                                    {% with total=question.total_votes %}
+                                    {% if total > 0 %}
+                                    {% widthratio choice.votes total 100 %}%
+                                    {% else %}
+                                    0%
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                                <td>
+                                    {% with total=question.total_votes %}
+                                    {% if total > 0 %}
+                                    {% widthratio choice.votes total 100 as percentage %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar {% if forloop.first %}bg-success{% elif forloop.counter == 2 %}bg-info{% elif forloop.counter == 3 %}bg-warning{% else %}bg-secondary{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: {{ percentage }}%;" 
+                                             aria-valuenow="{{ percentage }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {% if percentage|add:"0" >= 20 %}
+                                            {{ percentage }}%
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" role="progressbar" style="width: 0%;">0%</div>
+                                    </div>
+                                    {% endif %}
+                                    {% endwith %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-dark">
+                            <tr>
+                                <th>Всего голосов:</th>
+                                <th class="text-center">{{ question.total_votes }}</th>
+                                <th colspan="2" class="text-center">100%</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                
+                <!-- Визуализация в виде круговой диаграммы (опционально) -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Распределение голосов:</h5>
+                        <canvas id="resultsChart" width="400" height="400"></canvas>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="mb-3">Статистика:</h5>
+                        <div class="list-group">
+                            <div class="list-group-item">
+                                <strong>Всего голосов:</strong> {{ question.total_votes }}
+                            </div>
+                            <div class="list-group-item">
+                                <strong>Всего вариантов:</strong> {{ question.choice_set.count }}
+                            </div>
+                            <div class="list-group-item">
+                                <strong>Дата публикации:</strong> {{ question.pub_date|date:"d.m.Y H:i" }}
+                            </div>
+                            {% if question.was_published_recently %}
+                            <div class="list-group-item list-group-item-success">
+                                <strong>Статус:</strong> Новый опрос (опубликован менее суток назад)
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="alert alert-warning">
+                    Для этого опроса пока нет вариантов ответа.
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                    <a href="{% url 'polls:index' %}" class="btn btn-outline-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-left me-2" viewBox="0 0 16 16">
+                            <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z"/>
+                        </svg>
+                        Назад к списку опросов
+                    </a>
+                    
+                    <div>
+                        <a href="{% url 'polls:detail' question.id %}" class="btn btn-primary me-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-repeat me-2" viewBox="0 0 16 16">
+                                <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+                                <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 8.757 2.182.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+                            </svg>
+                            Проголосовать снова
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Подключение Chart.js для круговой диаграммы -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('resultsChart').getContext('2d');
+    
+    // Данные для диаграммы
+    const labels = [
+        {% for choice in question.choice_set.all %}
+        '{{ choice.choice_text|truncatechars:20 }}',
+        {% endfor %}
+    ];
+    
+    const data = [
+        {% for choice in question.choice_set.all %}
+        {{ choice.votes }},
+        {% endfor %}
+    ];
+    
+    // Цвета для диаграммы
+    const backgroundColors = [
+        '#28a745', '#17a2b8', '#ffc107', '#6c757d', '#007bff', '#dc3545', 
+        '#e83e8c', '#fd7e14', '#20c997', '#6f42c1'
+    ];
+    
+    // Создаем круговую диаграмму
+    const resultsChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: data,
+                backgroundColor: backgroundColors.slice(0, labels.length),
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'right',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            let value = context.parsed;
+                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            let percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                            return `${label}: ${value} голосов (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

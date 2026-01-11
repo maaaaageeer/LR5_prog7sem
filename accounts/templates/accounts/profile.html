@@ -1,0 +1,27 @@
+{% extends 'polls/base.html' %}  <!-- Используем базовый шаблон polls или создайте свой -->
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="text-center">Профиль пользователя</h2>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h3>{{ user.username }}</h3>
+                        <p class="text-muted">{{ user.email }}</p>
+                        <p>Дата регистрации: {{ user.date_joined|date:"d.m.Y H:i" }}</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <a href="{% url 'polls:index' %}" class="btn btn-primary me-2">На главную</a>
+                        <a href="{% url 'accounts:logout' %}" class="btn btn-outline-danger">Выйти</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
